@@ -59,7 +59,7 @@ export function DoorList<G extends StaffGuest>({
         body: { guestId: g.id, by: helperName, method, note, markPaid, amount: g.amount },
       })
       setCheckInFor(null)
-      onResult(toScanResult(r, paymentsEnabled, g.amount, t, lang))
+      onResult(toScanResult(r, t, lang))
       feedback(r.result === 'ok' ? 'ok' : r.result === 'already' ? 'already' : 'bad')
       onChanged()
     } catch (e) {
@@ -225,7 +225,8 @@ function CheckInSheet({
   const [note, setNote] = useState('')
   const t = useT()
   const lang = useLang()
-  const unpaid = paymentsEnabled && !guest.paid
+  // QR = already paid. Any other proof: ask about payment before letting them in.
+  const askPayment = paymentsEnabled && !guest.paid && method !== 'qr'
   const needsNote = method === 'other' && !note.trim()
 
   return (
@@ -259,26 +260,28 @@ function CheckInSheet({
         />
       )}
 
-      {unpaid ? (
+      {askPayment ? (
         <>
-          <p className="mt-6 border-l-2 border-warn pl-3 text-warn">
-            {t.door.notPaid(money(guest.amount, lang))}
-          </p>
+          <div className="mt-6 border-l-2 border-warn pl-3">
+            <p className="text-lg">{t.door.askPaid(guest.name, money(guest.amount, lang))}</p>
+            <p className="text-sm text-muted">{t.door.askPaidHint}</p>
+          </div>
           <div className="mt-4 grid gap-2">
             <button disabled={busy || needsNote} onClick={() => onConfirm(method, note, true)} className="btn btn-ok">
-              {busy ? t.common.working : t.door.paidAndCheckIn}
+              {busy ? t.common.working : t.door.yesPaid}
             </button>
-            <button disabled={busy || needsNote} onClick={() => onConfirm(method, note, false)} className="btn btn-ghost">
-              {t.door.checkInUnpaid}
-            </button>
-            <button onClick={onClose} className="btn btn-ghost border-transparent text-muted">
-              {t.common.cancel}
+            <button onClick={onClose} className="btn btn-ghost">
+              {t.door.notPaidCancel}
             </button>
           </div>
         </>
       ) : (
         <div className="mt-6 grid gap-2">
-          <button disabled={busy || needsNote} onClick={() => onConfirm(method, note, false)} className="btn btn-ok">
+          <button
+            disabled={busy || needsNote}
+            onClick={() => onConfirm(method, note, paymentsEnabled && method === 'qr')}
+            className="btn btn-ok"
+          >
             {busy ? t.common.working : t.door.confirm}
           </button>
           <button onClick={onClose} className="btn btn-ghost">

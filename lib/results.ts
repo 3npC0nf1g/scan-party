@@ -1,22 +1,11 @@
-import { formatTime, money } from './format'
+import { formatTime } from './format'
 import type { Dict, Lang } from './i18n'
 import type { CheckInResult } from './types'
 import type { ScanResult } from '@/components/ResultOverlay'
 
-export function toScanResult(
-  r: CheckInResult,
-  paymentsEnabled: boolean,
-  amount: number | null | undefined,
-  t: Dict,
-  lang: Lang,
-): ScanResult {
+export function toScanResult(r: CheckInResult, t: Dict, lang: Lang): ScanResult {
   if (r.result === 'ok') {
-    return {
-      kind: 'ok',
-      title: t.results.welcome(r.name ?? ''),
-      detail: r.note ?? undefined,
-      warning: paymentsEnabled && !r.paid ? t.results.unpaid(money(amount, lang)) : undefined,
-    }
+    return { kind: 'ok', title: t.results.welcome(r.name ?? ''), detail: r.note ?? undefined }
   }
   if (r.result === 'already') {
     return {

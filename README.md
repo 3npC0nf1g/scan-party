@@ -123,7 +123,7 @@ Use two or three phones. Phone A is the admin; phones B and C are scanners.
 - [ ] **Undo:** on A, tap **Undo**, then confirm. The guest page goes back to the QR code, and **Activity** shows who undid it.
 - [ ] **Door list sync:** open **Door list** on B and C. On B, search "test" (try "beatrice" too; accents don't matter), tap **Check in**, choose "QR scan", and confirm. C updates within about a second.
 - [ ] **Scan vs manual race:** undo again. Then, at the same moment, B scans the QR while C taps **Confirm check-in** in the door list. Exactly one shows green; the other shows orange "Already checked in at … by …".
-- [ ] **Payments** (if enabled): Test Person shows **UNPAID**. Checking them in shows "Not marked as paid — mark paid and check in?" Tap **Mark paid and check in**, and the badge turns **PAID** with your name.
+- [ ] **Payments** (if enabled): Test Person shows **unpaid**. Scanning their QR checks them in and marks them **paid** (a QR means they paid). Undo, mark them unpaid again, then use **Door list → Check in → Interac proof**: it asks "Has Test Person paid?" and only **Yes, paid. Check in** lets them in.
 - [ ] **Offline catch-up:** turn wifi and mobile data OFF on C. It shows "No connection" in red. Check someone in on B. Turn C back on: within a few seconds it shows **Live** with the new check-in.
 - [ ] **Offline scan:** with C offline, scan a code. You get a grey **"No connection — NOT checked in"** screen, never a fake green.
 - [ ] **Remove:** on A, **Remove** Test Person, then confirm. The guest page immediately shows "This invitation is no longer valid." Scanning their QR now shows **RED "Not on the list"**.

@@ -85,8 +85,7 @@ export function ScannerApp() {
         } else {
           try {
             const res = await api<CheckInResult>('/api/staff/scan', { body: { token, by: getHelperName() } })
-            const g = state?.guests.find((x) => x.id === res.id)
-            r = toScanResult(res, !!state?.settings.payments_enabled, g?.amount, t, lang)
+            r = toScanResult(res, t, lang)
             feedback(res.result === 'ok' ? 'ok' : res.result === 'already' ? 'already' : 'bad')
             if (res.result === 'ok') refetch().catch(() => {})
           } catch (e) {
