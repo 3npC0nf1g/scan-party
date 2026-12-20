@@ -1,6 +1,8 @@
 export type CheckInMethod = 'qr' | 'guest_page' | 'interac' | 'other'
 
-export const CHECK_IN_METHODS: CheckInMethod[] = ['qr', 'guest_page', 'interac', 'other']
+// Options offered in the manual check-in sheet. 'guest_page' is no longer offered,
+// but stays in the type so older check-ins still display with a label.
+export const CHECK_IN_METHODS: CheckInMethod[] = ['qr', 'interac', 'other']
 
 /** What helpers (scanner PIN) can see. Never includes tokens. */
 export interface StaffGuest {

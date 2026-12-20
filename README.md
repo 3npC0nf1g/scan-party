@@ -121,7 +121,7 @@ Use two or three phones. Phone A is the admin; phones B and C are scanners.
 - [ ] **Live update:** within about a second, the guest page changes to "You're in. Checked in at …", and the admin count and list update on A without a refresh.
 - [ ] **Scan again:** you get ORANGE "already checked in".
 - [ ] **Undo:** on A, tap **Undo**, then confirm. The guest page goes back to the QR code, and **Activity** shows who undid it.
-- [ ] **Door list sync:** open **Door list** on B and C. On B, search "test" (try "beatrice" too; accents don't matter), tap **Check in**, choose "Showed guest page", and confirm. C updates within about a second.
+- [ ] **Door list sync:** open **Door list** on B and C. On B, search "test" (try "beatrice" too; accents don't matter), tap **Check in**, choose "QR scan", and confirm. C updates within about a second.
 - [ ] **Scan vs manual race:** undo again. Then, at the same moment, B scans the QR while C taps **Confirm check-in** in the door list. Exactly one shows green; the other shows orange "Already checked in at … by …".
 - [ ] **Payments** (if enabled): Test Person shows **UNPAID**. Checking them in shows "Not marked as paid — mark paid and check in?" Tap **Mark paid and check in**, and the badge turns **PAID** with your name.
 - [ ] **Offline catch-up:** turn wifi and mobile data OFF on C. It shows "No connection" in red. Check someone in on B. Turn C back on: within a few seconds it shows **Live** with the new check-in.

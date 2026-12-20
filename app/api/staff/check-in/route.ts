@@ -1,7 +1,7 @@
 import { db } from '@/lib/db'
 import { body, handler, HttpError, json, num, str, uuid } from '@/lib/http'
 
-const METHODS = ['qr', 'guest_page', 'interac', 'other']
+const METHODS = ['qr', 'interac', 'other']
 
 export const POST = handler('staff', async (req) => {
   const b = await body(req)

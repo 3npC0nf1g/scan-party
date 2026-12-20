@@ -221,7 +221,7 @@ function CheckInSheet({
   onClose: () => void
   onConfirm: (method: CheckInMethod, note: string, markPaid: boolean) => void
 }) {
-  const [method, setMethod] = useState<CheckInMethod>('guest_page')
+  const [method, setMethod] = useState<CheckInMethod>('qr')
   const [note, setNote] = useState('')
   const t = useT()
   const lang = useLang()
