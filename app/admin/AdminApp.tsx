@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { AddGuest } from '@/components/AddGuest'
 import { DoorList } from '@/components/DoorList'
 import { LiveBadge, OfflineBanner } from '@/components/LiveBadge'
 import { ResultOverlay, type ScanResult } from '@/components/ResultOverlay'
@@ -273,78 +274,6 @@ function PartyName({ name, onSaved }: { name: string; onSaved: (n: string) => vo
       <h1 className="font-serif text-5xl leading-[1.05] break-words">{name}</h1>
       <span className="text-xs text-faint group-hover:text-muted">{t.admin.tapToRename}</span>
     </button>
-  )
-}
-
-function AddGuest({
-  paymentsEnabled, defaultAmount, onAdded,
-}: {
-  paymentsEnabled: boolean
-  defaultAmount: number | null
-  onAdded: (name: string) => void
-}) {
-  const [name, setName] = useState('')
-  const [note, setNote] = useState('')
-  const [amount, setAmount] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const t = useT()
-  const nameRef = useRef<HTMLInputElement>(null)
-
-  return (
-    <form
-      className="mb-8"
-      onSubmit={async (e) => {
-        e.preventDefault()
-        if (!name.trim()) return
-        setBusy(true)
-        setError('')
-        try {
-          await api('/api/admin/guests', { body: { name, note, amount: amount || null } })
-          onAdded(name.trim())
-          setName('')
-          setNote('')
-          setAmount('')
-          nameRef.current?.focus()
-        } catch (e) {
-          setError(errorText(t, (e as Error).message))
-        } finally {
-          setBusy(false)
-        }
-      }}
-    >
-      <div className="label">{t.admin.addGuest}</div>
-      <input
-        ref={nameRef}
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder={t.admin.name}
-        maxLength={100}
-        className="field text-lg"
-      />
-      <div className="flex gap-4">
-        <input
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder={t.admin.notePlaceholder}
-          maxLength={200}
-          className="field"
-        />
-        {paymentsEnabled && (
-          <input
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            inputMode="decimal"
-            placeholder={defaultAmount ? `$${defaultAmount}` : '$'}
-            className="field w-24 font-mono"
-          />
-        )}
-      </div>
-      {error && <p className="mt-2 text-sm text-bad">{error}</p>}
-      <button disabled={busy || !name.trim()} className="btn mt-4 w-full">
-        {busy ? t.admin.adding : t.admin.addButton}
-      </button>
-    </form>
   )
 }
 

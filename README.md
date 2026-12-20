@@ -15,7 +15,7 @@ Mobile-first party check-in for ~30–50 guests. Next.js (App Router) + Supabase
 - **Every read and write goes through the Next.js server** (API routes on Vercel). The server checks your admin password or the scanner code before doing anything, and it holds the secret Supabase key, which never reaches a phone.
 - **Atomic check-in:** `UPDATE guests ... WHERE checked_in_at IS NULL`. If two phones scan the same guest at the same moment, exactly one wins. The other gets "already checked in".
 - **Live sync:** database triggers send a tiny "changed" ping (no guest data) to secret channel names. Each phone then refetches through the server. Phones also refetch when they reconnect, come back online, or reopen the tab, and every 20 seconds as a safety net.
-- Helpers see names, notes and statuses only. They never see guest links, and they can't add or remove guests.
+- Helpers see names, notes and statuses only. They can add guests (for walk-ins, via **Door list → + Add a guest**) but can't remove them, and they never see guest links.
 - **Resetting the scanner code** logs out every helper phone instantly.
 - **English and French.** Each phone uses its browser's language until someone taps **EN / FR** (top of every page); the choice is remembered on that phone. All text lives in `lib/i18n.ts`.
 

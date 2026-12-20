@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { AddGuest } from '@/components/AddGuest'
 import { DoorList } from '@/components/DoorList'
 import { LiveBadge, OfflineBanner } from '@/components/LiveBadge'
 import { QrCamera } from '@/components/QrCamera'
@@ -161,13 +162,22 @@ export function ScannerApp() {
             </button>
           )
         ) : state ? (
-          <DoorList
-            guests={state.guests}
-            paymentsEnabled={state.settings.payments_enabled}
-            helperName={name}
-            onChanged={() => refetch().catch(() => {})}
-            onResult={showResult}
-          />
+          <>
+            <AddGuest
+              collapsible
+              helperName={name}
+              paymentsEnabled={state.settings.payments_enabled}
+              defaultAmount={state.settings.default_amount}
+              onAdded={() => refetch().catch(() => {})}
+            />
+            <DoorList
+              guests={state.guests}
+              paymentsEnabled={state.settings.payments_enabled}
+              helperName={name}
+              onChanged={() => refetch().catch(() => {})}
+              onResult={showResult}
+            />
+          </>
         ) : (
           <p className="py-12 text-center text-muted">{t.scanner.loadingList}</p>
         )}

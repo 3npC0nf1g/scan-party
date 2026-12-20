@@ -187,7 +187,7 @@ const en = {
     codeLabel: 'Scanner code for helpers',
     accessHelp: [
       'Helpers open ',
-      " and type this code, or you send them the scanner link, which logs them in directly. Helpers can check guests in and mark them paid. They can't add or remove guests or see guest links.",
+      " and type this code, or you send them the scanner link, which logs them in directly. Helpers can add guests, check them in and mark them paid. They can't remove guests or see guest links.",
     ] as [string, string],
     copyScannerLink: 'Copy scanner link',
     scannerLinkCopied: 'Scanner link copied',
@@ -400,7 +400,7 @@ const fr: Dict = {
     codeLabel: 'Code du scanner pour les aides',
     accessHelp: [
       'Les aides ouvrent ',
-      " et tapent ce code, ou tu leur envoies le lien du scanner, qui les connecte directement. Les aides peuvent faire entrer les invités et les marquer payés. Ils ne peuvent pas ajouter ni retirer d'invités, ni voir les liens des invitations.",
+      " et tapent ce code, ou tu leur envoies le lien du scanner, qui les connecte directement. Les aides peuvent ajouter des invités, les faire entrer et les marquer payés. Ils ne peuvent pas retirer d'invités ni voir les liens des invitations.",
     ],
     copyScannerLink: 'Copier le lien du scanner',
     scannerLinkCopied: 'Lien du scanner copié',
