@@ -10,7 +10,7 @@ interface Prefs {
   theme: Theme
   setTheme: (t: Theme) => void
 }
-const Ctx = createContext<Prefs>({ lang: 'en', setLang: () => {}, theme: 'light', setTheme: () => {} })
+const Ctx = createContext<Prefs>({ lang: 'en', setLang: () => {}, theme: 'dark', setTheme: () => {} })
 
 const remember = (name: string, value: string) => {
   document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`

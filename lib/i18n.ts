@@ -11,7 +11,7 @@ export const LANG_COOKIE = 'lang'
 export type Theme = 'light' | 'dark'
 export const THEME_COOKIE = 'theme'
 export const THEME_COLORS: Record<Theme, string> = { light: '#fcfcfa', dark: '#121211' }
-export const pickTheme = (cookie: string | undefined): Theme => (cookie === 'dark' ? 'dark' : 'light')
+export const pickTheme = (cookie: string | undefined): Theme => (cookie === 'light' ? 'light' : 'dark')
 export const LOCALES: Record<Lang, string> = { en: 'en-CA', fr: 'fr-CA' }
 
 /** Cookie value first, then the first English or French entry in Accept-Language. */

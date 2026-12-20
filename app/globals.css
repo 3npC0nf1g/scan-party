@@ -4,7 +4,7 @@
  * Design: paper and ink. One typeface family for text, a serif for the party
  * name, mono for numbers and codes. No gradients, no shadows, small radii,
  * hairline rules instead of cards. Colour is reserved for status.
- * Light (near-white) by default; html.dark switches to the dark palette.
+ * Dark by default (html.dark); without it, the light near-white palette applies.
  */
 @theme {
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
