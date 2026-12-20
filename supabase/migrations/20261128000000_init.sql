@@ -73,7 +73,7 @@ create table public.guests (
   removed_at         timestamptz,
   checked_in_at      timestamptz,
   checked_in_by      text,
-  checked_in_method  text check (checked_in_method in ('qr','guest_page','interac','other')),
+  checked_in_method  text check (checked_in_method in ('qr','guest_page','interac','cash','other')),
   checked_in_note    text,
   paid               boolean not null default false,
   amount             numeric(10,2) check (amount is null or amount >= 0),
@@ -181,7 +181,7 @@ declare
   v_by   text := coalesce(nullif(left(btrim(coalesce(p_by, '')), 40), ''), 'Someone');
   v_note text := nullif(left(btrim(coalesce(p_note, '')), 200), '');
 begin
-  if p_method not in ('qr','guest_page','interac','other') then
+  if p_method not in ('qr','guest_page','interac','cash','other') then
     raise exception 'invalid method %', p_method;
   end if;
 

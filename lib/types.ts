@@ -1,8 +1,8 @@
-export type CheckInMethod = 'qr' | 'interac' | 'other'
+export type CheckInMethod = 'qr' | 'interac' | 'cash' | 'other'
 
 // Options in the manual check-in sheet. (Older check-ins may still carry the
 // retired 'guest_page' method; it is shown without a label.)
-export const CHECK_IN_METHODS: CheckInMethod[] = ['qr', 'interac', 'other']
+export const CHECK_IN_METHODS: CheckInMethod[] = ['qr', 'interac', 'cash', 'other']
 
 /** What helpers (scanner PIN) can see. Never includes tokens. */
 export interface StaffGuest {
