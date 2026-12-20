@@ -18,6 +18,26 @@ Mobile-first party check-in for ~30–50 guests. Next.js (App Router) + Supabase
 - Helpers see names, notes and statuses only. They never see guest links, and they can't add or remove guests.
 - **Resetting the scanner code** logs out every helper phone instantly.
 
+## 💸 Cost: $0
+
+Everything runs on free plans, and neither plan bills for overages. If you go over a limit, the service stops instead of charging you.
+
+| Service | Free plan | What a 50-guest party uses |
+|---|---|---|
+| Vercel Hobby | ~1M function calls/month, no overage billing | a few thousand calls |
+| Supabase Free | 500 MB DB, 200 realtime connections, 5 GB egress | < 1 MB, ~60 connections |
+
+How the app keeps usage low:
+- Phones get pushed a tiny "changed" ping instead of polling constantly. The backup poll runs every 60 s while live, every 20 s while reconnecting, and **not at all while the tab is hidden**.
+- QR codes are rendered on the server as SVG, with no image service or storage.
+
+**Rules to stay at $0:**
+- Never add a credit card or upgrade either project. Supabase Free and Vercel Hobby can't charge you.
+- Supabase **pauses free projects after ~7 days of inactivity**. The daily keep-alive job in `vercel.json` prevents this if you set `CRON_SECRET` (step 4). Either way, open `/admin` the day before the party to confirm it loads.
+- Supabase Free allows 2 active projects. If you already have 2, pause one you don't need.
+- Vercel Hobby is for personal, non-commercial use, which a party with friends is.
+- After the party, you can delete both projects.
+
 ---
 
 ## Setup (about 15 minutes)
@@ -41,7 +61,7 @@ You'll need free accounts on **GitHub**, **Supabase** and **Vercel**. Sign up fo
 
 ```bash
 npm install
-cp .env.example .env.local     # then fill in the 5 values (see table below)
+cp .env.example .env.local     # then fill in the values (see table below)
 npm run dev                    # http://localhost:3000
 ```
 
@@ -66,7 +86,7 @@ To generate `SESSION_SECRET`, run `openssl rand -base64 32` in Terminal.
 
 1. Go to <https://vercel.com/new>, find your `scan-party` repo, and click **Import**.
 2. The framework should auto-detect as **Next.js**. Leave the build settings as they are.
-3. Open **Environment Variables** and add these 5 (name on the left, value on the right):
+3. Open **Environment Variables** and add these 6 (name on the left, value on the right):
 
    | Name | Value |
    |---|---|
@@ -75,6 +95,7 @@ To generate `SESSION_SECRET`, run `openssl rand -base64 32` in Terminal.
    | `SUPABASE_SERVICE_ROLE_KEY` | secret / service_role key ⚠️ |
    | `ADMIN_PASSWORD` | a long password you choose (12+ characters) |
    | `SESSION_SECRET` | output of `openssl rand -base64 32` |
+   | `CRON_SECRET` | another `openssl rand -base64 32` (keeps Supabase from pausing) |
 
 4. Click **Deploy**. After about a minute you get a URL like `https://scan-party-xyz.vercel.app`.
 5. If you change an env var later, go to **Deployments → ⋯ → Redeploy** so it takes effect.
