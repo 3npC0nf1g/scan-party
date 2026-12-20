@@ -102,6 +102,10 @@ alter table public.settings     enable row level security;
 alter table public.guests       enable row level security;
 alter table public.guest_events enable row level security;
 revoke all on public.settings, public.guests, public.guest_events from public, anon, authenticated;
+-- The server (service_role) needs table access. Newer Supabase projects no
+-- longer grant it by default, so grant it explicitly.
+grant select, insert, update, delete on public.settings, public.guests, public.guest_events to service_role;
+grant usage, select on all sequences in schema public to service_role;
 
 -- ---------------------------------------------------------------------
 -- Realtime: broadcast a "changed" ping on every guest change

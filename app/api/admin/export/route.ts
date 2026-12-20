@@ -1,5 +1,6 @@
 import { db } from '@/lib/db'
 import { handler } from '@/lib/http'
+import { getDict } from '@/lib/i18n-server'
 
 function cell(v: unknown): string {
   let s = v === null || v === undefined ? '' : String(v)
@@ -11,11 +12,11 @@ export const GET = handler('admin', async (req) => {
   const { data, error } = await db().from('guests').select('*').is('removed_at', null).order('name')
   if (error) throw error
   const origin = new URL(req.url).origin
-  const header = ['Name', 'Note', 'Status', 'Checked in at', 'Checked in by', 'Method', 'Check-in note',
-    'Paid', 'Amount', 'Paid at', 'Paid by', 'Guest link']
+  const t = await getDict()
+  const header = t.csv.header
   const rows = data.map((g) => [
-    g.name, g.note, g.checked_in_at ? 'Checked in' : 'Not arrived', g.checked_in_at, g.checked_in_by,
-    g.checked_in_method, g.checked_in_note, g.paid ? 'yes' : 'no', g.amount, g.paid_at, g.paid_by,
+    g.name, g.note, g.checked_in_at ? t.csv.arrived : t.csv.notArrived, g.checked_in_at, g.checked_in_by,
+    g.checked_in_method ? (t.door.methods as Record<string, string>)[g.checked_in_method] ?? g.checked_in_method : null, g.checked_in_note, g.paid ? t.csv.yes : t.csv.no, g.amount, g.paid_at, g.paid_by,
     `${origin}/g/${g.token}`,
   ])
   const csv = [header, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')

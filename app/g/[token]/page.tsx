@@ -2,12 +2,15 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import QRCode from 'qrcode'
 import { getGuestPublic } from '@/lib/guest'
+import { getPartyName } from '@/lib/brand'
 import { missingEnv } from '@/lib/db'
 import { SetupNeeded } from '@/components/SetupNeeded'
 import { GuestLive } from './GuestLive'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Your invitation', robots: { index: false, follow: false } }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: await getPartyName(), robots: { index: false, follow: false } }
+}
 
 export default async function GuestPage({ params }: PageProps<'/g/[token]'>) {
   const missing = missingEnv()
@@ -25,7 +28,7 @@ export default async function GuestPage({ params }: PageProps<'/g/[token]'>) {
       type: 'svg',
       errorCorrectionLevel: 'M',
       margin: 4, // quiet zone matters for scanning in the dark
-      color: { dark: '#000000', light: '#ffffff' },
+      color: { dark: '#161513', light: '#ffffff' },
     })
   }
 

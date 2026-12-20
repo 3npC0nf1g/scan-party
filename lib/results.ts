@@ -1,28 +1,33 @@
 import { formatTime, money } from './format'
+import type { Dict, Lang } from './i18n'
 import type { CheckInResult } from './types'
 import type { ScanResult } from '@/components/ResultOverlay'
 
-export function toScanResult(r: CheckInResult, paymentsEnabled: boolean, amount?: number | null): ScanResult {
+export function toScanResult(
+  r: CheckInResult,
+  paymentsEnabled: boolean,
+  amount: number | null | undefined,
+  t: Dict,
+  lang: Lang,
+): ScanResult {
   if (r.result === 'ok') {
     return {
       kind: 'ok',
-      title: `Welcome, ${r.name}!`,
+      title: t.results.welcome(r.name ?? ''),
       detail: r.note ?? undefined,
-      warning: paymentsEnabled && !r.paid ? `⚠️ Unpaid${amount ? ` (${money(amount)})` : ''}` : undefined,
+      warning: paymentsEnabled && !r.paid ? t.results.unpaid(money(amount, lang)) : undefined,
     }
   }
   if (r.result === 'already') {
     return {
       kind: 'already',
-      title: `${r.name} already checked in`,
-      detail: `at ${formatTime(r.checked_in_at)}${r.checked_in_by ? ` (by ${r.checked_in_by})` : ''}`,
+      title: t.results.alreadyIn(r.name ?? ''),
+      detail: t.results.alreadyDetail(formatTime(r.checked_in_at, lang), r.checked_in_by ?? null),
     }
   }
-  return { kind: 'bad', title: 'Not on the list', detail: 'Unknown or removed invitation' }
+  return { kind: 'bad', title: t.results.notOnList, detail: t.results.unknownInvite }
 }
 
-export const OFFLINE_RESULT: ScanResult = {
-  kind: 'offline',
-  title: 'No connection',
-  detail: 'NOT checked in. Check your signal and try again.',
+export function offlineResult(t: Dict): ScanResult {
+  return { kind: 'offline', title: t.results.offlineTitle, detail: t.results.offlineDetail }
 }

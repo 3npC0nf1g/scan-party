@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { PrefSwitches, useLang, useT } from '@/components/I18n'
 import { LiveBadge } from '@/components/LiveBadge'
 import { api } from '@/lib/client'
 import { formatTime } from '@/lib/format'
@@ -9,6 +10,8 @@ import type { GuestPublic } from '@/lib/types'
 
 export function GuestLive({ token, initial, qrSvg }: { token: string; initial: GuestPublic; qrSvg: string }) {
   const [g, setG] = useState(initial)
+  const t = useT()
+  const lang = useLang()
 
   const refetch = useCallback(async () => {
     setG(await api<GuestPublic>(`/api/guest/${encodeURIComponent(token)}`))
@@ -32,10 +35,13 @@ export function GuestLive({ token, initial, qrSvg }: { token: string; initial: G
 
   if (!g.found) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center p-8 text-center">
-        <div className="text-6xl">🚫</div>
-        <h1 className="mt-4 text-2xl font-bold">This invitation is no longer valid.</h1>
-        <p className="mt-2 text-zinc-400">If you think this is a mistake, contact the host.</p>
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
+        <div className="flex items-center justify-between">
+          <div className="label">{g.party_name}</div>
+          <PrefSwitches />
+        </div>
+        <h1 className="mt-2 font-serif text-4xl leading-tight">{t.guest.invalidTitle}</h1>
+        <p className="mt-3 text-muted">{t.guest.invalidHint}</p>
       </main>
     )
   }
@@ -43,37 +49,46 @@ export function GuestLive({ token, initial, qrSvg }: { token: string; initial: G
   const checkedIn = !!g.checked_in_at
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center px-5 py-6 text-center">
-      <div className="flex w-full items-center justify-between">
-        <span className="text-sm text-zinc-400">{g.party_date}</span>
-        <LiveBadge status={status} />
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 py-6">
+      <div className="flex items-center justify-between font-mono text-xs text-muted">
+        <span>{g.party_date}</span>
+        <div className="flex items-center gap-4">
+          <LiveBadge status={status} />
+          <PrefSwitches />
+        </div>
       </div>
-      <h1 className="mt-3 text-2xl font-bold text-violet-300">{g.party_name}</h1>
-      <div className="mt-1 text-4xl font-extrabold break-words">{g.name}</div>
-      {g.note && <div className="text-zinc-400">{g.note}</div>}
+
+      <h1 className="mt-8 font-serif text-6xl leading-[0.95] break-words">{g.party_name}</h1>
+
+      <div className="mt-8 border-t border-line pt-3">
+        <div className="label">{t.guest.label}</div>
+        <div className="mt-1 text-2xl break-words">{g.name}</div>
+        {g.note && <div className="text-muted">{g.note}</div>}
+      </div>
 
       {checkedIn ? (
-        <div className="mt-8 w-full rounded-3xl bg-emerald-600 p-8 text-white">
-          <div className="text-7xl">✅</div>
-          <div className="mt-3 text-3xl font-extrabold">You&apos;re checked in!</div>
-          <div className="mt-2 text-xl">at {formatTime(g.checked_in_at)} — enjoy the party!</div>
+        <div className="mt-8 rounded-md bg-ok p-6 text-white">
+          <div className="font-serif text-7xl leading-none">✓</div>
+          <div className="mt-4 text-2xl font-medium">{t.guest.youreIn}</div>
+          <div className="mt-1 opacity-90">{t.guest.checkedInAt(formatTime(g.checked_in_at, lang))}</div>
         </div>
       ) : (
-        <>
-          <div className="mt-6 text-xl font-semibold">Show this at the door</div>
+        <div className="mt-8">
           <div
-            className="mt-3 w-full max-w-[340px] rounded-3xl bg-white p-3 [&>svg]:h-auto [&>svg]:w-full"
-            aria-label="Your personal QR code"
+            className="mx-auto w-full max-w-[340px] rounded-md bg-white p-2 [&>svg]:h-auto [&>svg]:w-full"
+            aria-label={t.guest.qrAria}
             dangerouslySetInnerHTML={{ __html: qrSvg }}
           />
-          <p className="mt-4 rounded-2xl bg-amber-500/15 px-4 py-3 text-amber-200">
-            💡 Turn your screen brightness all the way up for faster scanning.
+          <p className="mt-4 text-center text-sm text-muted">
+            {t.guest.showAtDoor}
           </p>
-        </>
+        </div>
       )}
 
-      {g.guest_message && <p className="mt-6 whitespace-pre-line text-lg text-zinc-300">{g.guest_message}</p>}
-      <p className="mt-auto pt-8 text-xs text-zinc-600">This link is personal — please don&apos;t share it.</p>
+      {g.guest_message && (
+        <p className="mt-8 border-t border-line pt-4 whitespace-pre-line leading-relaxed">{g.guest_message}</p>
+      )}
+      <p className="mt-auto pt-10 font-mono text-[11px] text-faint">{t.guest.personal}</p>
     </main>
   )
 }

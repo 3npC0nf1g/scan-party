@@ -1,6 +1,8 @@
-export function formatTime(iso: string | null | undefined): string {
+import { LOCALES, type Lang } from './i18n'
+
+export function formatTime(iso: string | null | undefined, lang: Lang = 'en'): string {
   if (!iso) return ''
-  return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  return new Date(iso).toLocaleTimeString(LOCALES[lang], { hour: 'numeric', minute: '2-digit' })
 }
 
 /** Accent- and case-insensitive search key: "Béatrice Côté" -> "beatrice cote" */
@@ -17,7 +19,9 @@ export function extractToken(text: string): string | null {
   return null
 }
 
-export function money(n: number | null | undefined): string {
+/** $20 / $20.50 in English, 20 $ / 20,50 $ in French. */
+export function money(n: number | null | undefined, lang: Lang = 'en'): string {
   if (n === null || n === undefined) return ''
-  return `$${n.toFixed(2).replace(/\.00$/, '')}`
+  const s = n.toFixed(2).replace(/\.00$/, '')
+  return lang === 'fr' ? `${s.replace('.', ',')}\u00a0$` : `$${s}`
 }

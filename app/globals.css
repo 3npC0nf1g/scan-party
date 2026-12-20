@@ -1,7 +1,99 @@
 @import "tailwindcss";
 
-:root { color-scheme: dark; }
-html, body { background: #0b0b10; color: #f4f4f5; }
-body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
-input, textarea, select, button { font-size: 16px; } /* stops iOS zoom-on-focus */
-.safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+/*
+ * Design: paper and ink. One typeface family for text, a serif for the party
+ * name, mono for numbers and codes. No gradients, no shadows, small radii,
+ * hairline rules instead of cards. Colour is reserved for status.
+ * Light (near-white) by default; html.dark switches to the dark palette.
+ */
+@theme {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+
+  --color-paper: #fcfcfa;
+  --color-raised: #ffffff;
+  --color-ink: #161513;
+  --color-muted: #6f6b63;
+  --color-faint: #a29e95;
+  --color-line: #e6e4df;
+
+  --color-ok: #1f6f47;
+  --color-warn: #a6530b;
+  --color-bad: #b42318;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+}
+
+html.dark {
+  --color-paper: #121211;
+  --color-raised: #1b1b19;
+  --color-ink: #ecebe6;
+  --color-muted: #94918a;
+  --color-faint: #5f5c56;
+  --color-line: #2e2d2a;
+
+  --color-ok: #3f9a6a;
+  --color-warn: #d18a3a;
+  --color-bad: #e0584b;
+}
+
+/* Layered so Tailwind utilities can still override these */
+@layer base {
+  :root { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  html, body { background: var(--color-paper); color: var(--color-ink); }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  input, textarea, select { font-size: 16px; } /* stops iOS zoom-on-focus */
+}
+
+@layer components {
+.safe-bottom { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+
+/* Form fields: underline only */
+.field {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.6rem 0;
+  outline: none;
+  border-radius: 0;
+}
+.field:focus { border-bottom-color: var(--color-ink); }
+.field::placeholder { color: var(--color-faint); }
+textarea.field { resize: vertical; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.1rem;
+  font-weight: 500;
+  border: 1px solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  transition: opacity 120ms;
+}
+.btn:active { opacity: 0.8; }
+.btn:disabled { opacity: 0.35; }
+.btn-ghost { background: transparent; color: var(--color-ink); border-color: var(--color-line); }
+.btn-ok { background: var(--color-ok); border-color: var(--color-ok); color: #fff; }
+.btn-warn { background: var(--color-warn); border-color: var(--color-warn); color: #fff; }
+.btn-bad { background: var(--color-bad); border-color: var(--color-bad); color: #fff; }
+.btn-sm { padding: 0.45rem 0.75rem; font-size: 0.875rem; }
+
+.label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+}

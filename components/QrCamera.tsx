@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type QrScannerType from 'qr-scanner'
+import { useT } from './I18n'
 
 /**
  * Continuous rear-camera QR scanning.
@@ -15,6 +16,9 @@ export function QrCamera({ onScan }: { onScan: (text: string) => void }) {
   const [error, setError] = useState<string | null>(null)
   const [hasFlash, setHasFlash] = useState(false)
   const [flashOn, setFlashOn] = useState(false)
+  const t = useT()
+  const tRef = useRef(t)
+  tRef.current = t
 
   useEffect(() => {
     onScanRef.current = onScan
@@ -24,7 +28,7 @@ export function QrCamera({ onScan }: { onScan: (text: string) => void }) {
     let cancelled = false
     ;(async () => {
       if (!window.isSecureContext) {
-        setError('The camera only works over HTTPS. Open the https:// link of this site.')
+        setError(tRef.current.camera.https)
         return
       }
       const { default: QrScanner } = await import('qr-scanner')
@@ -44,10 +48,10 @@ export function QrCamera({ onScan }: { onScan: (text: string) => void }) {
         const msg = String(e)
         setError(
           /NotAllowed|Permission|denied/i.test(msg)
-            ? 'Camera permission was denied. Allow camera access for this site in your browser settings, then reload.'
+            ? tRef.current.camera.denied
             : /NotFound|no camera/i.test(msg)
-              ? 'No camera found on this device.'
-              : `Could not start the camera: ${msg}`,
+              ? tRef.current.camera.notFound
+              : tRef.current.camera.failed(msg),
         )
       }
     })()
@@ -64,19 +68,19 @@ export function QrCamera({ onScan }: { onScan: (text: string) => void }) {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-black">
+    <div className="relative overflow-hidden rounded-md bg-black">
       <video ref={videoRef} className="aspect-[3/4] w-full object-cover" playsInline muted />
       {error && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/85 p-6 text-center text-lg text-red-200">
+        <div className="absolute inset-0 flex items-center justify-center bg-black/85 p-6 text-center text-lg text-white">
           {error}
         </div>
       )}
       {hasFlash && !error && (
         <button
           onClick={toggleFlash}
-          className="absolute right-3 top-3 rounded-full bg-black/60 px-3 py-2 text-sm font-semibold"
+          className="absolute right-3 top-3 rounded-sm bg-black/60 px-3 py-2 font-mono text-xs text-white"
         >
-          {flashOn ? '🔦 Light off' : '🔦 Light'}
+          {flashOn ? t.camera.lightOff : t.camera.light}
         </button>
       )}
     </div>

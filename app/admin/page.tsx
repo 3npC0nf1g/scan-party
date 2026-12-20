@@ -1,12 +1,16 @@
 import type { Metadata } from 'next'
 import { getSession } from '@/lib/auth'
+import { getPartyName } from '@/lib/brand'
+import { getDict } from '@/lib/i18n-server'
 import { missingEnv } from '@/lib/db'
 import { SetupNeeded } from '@/components/SetupNeeded'
 import { LoginForm } from '@/components/LoginForm'
 import { AdminApp } from './AdminApp'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Admin', robots: { index: false } }
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: `${(await getDict()).login.admin} · ${await getPartyName()}`, robots: { index: false } }
+}
 
 export default async function AdminPage() {
   const missing = missingEnv()

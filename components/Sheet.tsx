@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, type ReactNode } from 'react'
+import { useT } from './I18n'
 
 /** Mobile bottom sheet / modal. */
 export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
@@ -12,9 +13,9 @@ export function Sheet({ open, onClose, children }: { open: boolean; onClose: () 
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/70 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
       <div
-        className="safe-bottom max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-zinc-900 p-5 shadow-2xl sm:rounded-3xl"
+        className="safe-bottom max-h-[90dvh] w-full max-w-md overflow-y-auto border-t border-line bg-paper px-5 pt-6 sm:rounded-md sm:border"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -37,20 +38,17 @@ export function ConfirmSheet({
   onConfirm: () => void
   onClose: () => void
 }) {
+  const t = useT()
   return (
     <Sheet open={open} onClose={onClose}>
-      <h2 className="text-xl font-bold">{title}</h2>
-      {message && <div className="mt-2 text-zinc-300">{message}</div>}
-      <div className="mt-6 grid gap-3">
-        <button
-          disabled={busy}
-          onClick={onConfirm}
-          className={`rounded-2xl py-4 text-lg font-bold disabled:opacity-50 ${danger ? 'bg-red-600' : 'bg-emerald-600'}`}
-        >
-          {busy ? 'Working…' : confirmLabel}
+      <h2 className="text-xl font-medium">{title}</h2>
+      {message && <div className="mt-2 text-muted">{message}</div>}
+      <div className="mt-6 grid gap-2">
+        <button disabled={busy} onClick={onConfirm} className={`btn ${danger ? 'btn-bad' : ''}`}>
+          {busy ? t.common.working : confirmLabel}
         </button>
-        <button onClick={onClose} className="rounded-2xl bg-zinc-800 py-4 text-lg font-semibold">
-          Cancel
+        <button onClick={onClose} className="btn btn-ghost">
+          {t.common.cancel}
         </button>
       </div>
     </Sheet>

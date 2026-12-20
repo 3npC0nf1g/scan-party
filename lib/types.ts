@@ -1,11 +1,6 @@
 export type CheckInMethod = 'qr' | 'guest_page' | 'interac' | 'other'
 
-export const METHOD_LABELS: Record<CheckInMethod, string> = {
-  qr: 'QR scan',
-  guest_page: 'Showed guest page',
-  interac: 'Interac proof',
-  other: 'Other (note)',
-}
+export const CHECK_IN_METHODS: CheckInMethod[] = ['qr', 'guest_page', 'interac', 'other']
 
 /** What helpers (scanner PIN) can see. Never includes tokens. */
 export interface StaffGuest {

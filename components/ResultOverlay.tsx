@@ -1,5 +1,7 @@
 'use client'
 
+import { useT } from './I18n'
+
 export type ResultKind = 'ok' | 'already' | 'bad' | 'offline'
 
 export interface ScanResult {
@@ -9,29 +11,33 @@ export interface ScanResult {
   warning?: string
 }
 
-const STYLES: Record<ResultKind, { bg: string; icon: string }> = {
-  ok: { bg: 'bg-emerald-600', icon: '✅' },
-  already: { bg: 'bg-orange-500', icon: '⚠️' },
-  bad: { bg: 'bg-red-600', icon: '⛔' },
-  offline: { bg: 'bg-zinc-700', icon: '📡' },
+const STYLES: Record<ResultKind, { bg: string; mark: string }> = {
+  ok: { bg: 'bg-ok', mark: '✓' },
+  already: { bg: 'bg-warn', mark: '!' },
+  bad: { bg: 'bg-bad', mark: '×' },
+  offline: { bg: 'bg-[#3a3936]', mark: '–' },
 }
 
-/** Big full-screen result. Tap to dismiss early. */
+/** Full-screen result, readable from arm's length. Tap to dismiss early. */
 export function ResultOverlay({ result, onDismiss }: { result: ScanResult | null; onDismiss: () => void }) {
+  const t = useT()
   if (!result) return null
   const s = STYLES[result.kind]
   return (
     <button
       onClick={onDismiss}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 p-8 text-center text-white ${s.bg}`}
+      className={`fixed inset-0 z-50 flex flex-col justify-between p-8 text-left text-white ${s.bg}`}
     >
-      <div className="text-8xl">{s.icon}</div>
-      <div className="text-4xl font-extrabold leading-tight break-words">{result.title}</div>
-      {result.detail && <div className="text-xl font-medium opacity-90">{result.detail}</div>}
-      {result.warning && (
-        <div className="mt-2 rounded-2xl bg-black/30 px-5 py-3 text-xl font-bold">{result.warning}</div>
-      )}
-      <div className="absolute bottom-8 text-sm opacity-70">Tap to continue</div>
+      <div className="font-mono text-sm uppercase tracking-widest opacity-80">{t.results.labels[result.kind]}</div>
+      <div>
+        <div className="font-serif text-[7rem] leading-none">{s.mark}</div>
+        <div className="mt-4 text-4xl font-medium leading-tight break-words">{result.title}</div>
+        {result.detail && <div className="mt-2 text-xl opacity-90">{result.detail}</div>}
+        {result.warning && (
+          <div className="mt-5 inline-block border border-white/70 px-4 py-2 text-xl font-medium">{result.warning}</div>
+        )}
+      </div>
+      <div className="text-sm opacity-70">{t.results.tapToContinue}</div>
     </button>
   )
 }

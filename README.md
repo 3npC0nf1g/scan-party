@@ -17,6 +17,7 @@ Mobile-first party check-in for ~30–50 guests. Next.js (App Router) + Supabase
 - **Live sync:** database triggers send a tiny "changed" ping (no guest data) to secret channel names. Each phone then refetches through the server. Phones also refetch when they reconnect, come back online, or reopen the tab, and every 20 seconds as a safety net.
 - Helpers see names, notes and statuses only. They never see guest links, and they can't add or remove guests.
 - **Resetting the scanner code** logs out every helper phone instantly.
+- **English and French.** Each phone uses its browser's language until someone taps **EN / FR** (top of every page); the choice is remembered on that phone. All text lives in `lib/i18n.ts`.
 
 ## 💸 Cost: $0
 
@@ -103,7 +104,7 @@ To generate `SESSION_SECRET`, run `openssl rand -base64 32` in Terminal.
 ### 5. First login
 
 1. Open `https://<your-app>.vercel.app/admin` and enter your `ADMIN_PASSWORD`.
-2. In the **Event** tab, set the party name, date and message. Turn on **Track payments** only if guests pay by Interac e-Transfer.
+2. Tap the party name at the top to rename it (it becomes the title of every page and invitation). In the **Event** tab, set the date and message. Turn on **Track payments** only if guests pay by Interac e-Transfer.
 3. In the **Access** tab, you'll see the scanner code. Use **Copy scanner link** to send it to your helpers.
 
 ---
@@ -113,21 +114,21 @@ To generate `SESSION_SECRET`, run `openssl rand -base64 32` in Terminal.
 Use two or three phones. Phone A is the admin; phones B and C are scanners.
 
 - [ ] **Add a guest:** on A, in the Admin **Guests** tab, add "Test Person" with the note "+1". It appears in the list.
-- [ ] **Copy the link:** tap **🔗 Copy link** on Test Person and send the link to a third phone or a laptop (the "guest").
+- [ ] **Copy the link:** tap **Copy link** on Test Person and send the link to a third phone or a laptop (the "guest").
 - [ ] **Guest page:** open the link. You should see the name, a big QR code, the brightness tip, and a **Live** badge.
 - [ ] **Scanner login:** on B and C, open the scanner link from **Access**. Each phone asks for a name; enter "B" and "C". Tap **Start scanning** and allow the camera.
 - [ ] **Scan from two phones at once:** hold the guest's QR in front of B and C at the same time. One shows **GREEN "Welcome, Test Person!"**. The other shows **ORANGE "already checked in at … (by B)"**.
-- [ ] **Live update:** within about a second, the guest page changes to "✅ You're checked in at … — enjoy the party!", and the admin count and list update on A without a refresh.
+- [ ] **Live update:** within about a second, the guest page changes to "You're in. Checked in at …", and the admin count and list update on A without a refresh.
 - [ ] **Scan again:** you get ORANGE "already checked in".
 - [ ] **Undo:** on A, tap **Undo**, then confirm. The guest page goes back to the QR code, and **Activity** shows who undid it.
-- [ ] **Door list sync:** open **📋 Door list** on B and C. On B, search "test" (try "beatrice" too; accents don't matter), tap **Check in**, choose "Showed guest page", and confirm. C updates within about a second.
+- [ ] **Door list sync:** open **Door list** on B and C. On B, search "test" (try "beatrice" too; accents don't matter), tap **Check in**, choose "Showed guest page", and confirm. C updates within about a second.
 - [ ] **Scan vs manual race:** undo again. Then, at the same moment, B scans the QR while C taps **Confirm check-in** in the door list. Exactly one shows green; the other shows orange "Already checked in at … by …".
-- [ ] **Payments** (if enabled): Test Person shows **UNPAID**. Checking them in shows "Not marked as paid — mark paid and check in?" Tap **Mark paid & check in**, and the badge turns **PAID** with your name.
+- [ ] **Payments** (if enabled): Test Person shows **UNPAID**. Checking them in shows "Not marked as paid — mark paid and check in?" Tap **Mark paid and check in**, and the badge turns **PAID** with your name.
 - [ ] **Offline catch-up:** turn wifi and mobile data OFF on C. It shows "No connection" in red. Check someone in on B. Turn C back on: within a few seconds it shows **Live** with the new check-in.
 - [ ] **Offline scan:** with C offline, scan a code. You get a grey **"No connection — NOT checked in"** screen, never a fake green.
 - [ ] **Remove:** on A, **Remove** Test Person, then confirm. The guest page immediately shows "This invitation is no longer valid." Scanning their QR now shows **RED "Not on the list"**.
 - [ ] **Random QR:** scan any other QR code (a menu or a website). You get RED.
-- [ ] **Export:** **Guests → ⬇ Export CSV** downloads a spreadsheet.
+- [ ] **Export:** **Guests → Export CSV** downloads a spreadsheet.
 
 ---
 
@@ -140,11 +141,11 @@ Use two or three phones. Phone A is the admin; phones B and C are scanners.
 - Open the scanner on each phone once, enter a name, and allow the camera.
 
 **At the door**
-- **📷 Scan:** point at the guest's QR. GREEN means let them in. ORANGE means already checked in (look at who and when). RED means not on the list.
-- **📋 Door list:** for guests without a QR (dead phone, Interac proof), search their name, tap **Check in**, pick how they proved it, and confirm.
-- The **Live** badge at the top should be green. If it says **Reconnecting…** or **No connection**, check wifi or data; the list catches up automatically when you're back.
+- **Scan:** point at the guest's QR. GREEN means let them in. ORANGE means already checked in (look at who and when). RED means not on the list.
+- **Door list:** for guests without a QR (dead phone, Interac proof), search their name, tap **Check in**, pick how they proved it, and confirm.
+- The **Live** badge at the top should be green. If it says **Reconnecting** or **Offline**, check wifi or data; the list catches up automatically when you're back.
 - Use **Undo** for mistakes. It's recorded with your name.
-- In the dark, use the **🔦 Light** button (on phones that support it) and ask guests to turn up their brightness.
+- In the dark, use the **Light** button (on phones that support it) and ask guests to turn up their brightness.
 
 **If a helper's phone is lost**, go to **Admin → Access → Reset code**. Every helper is logged out; send the new link to the ones you trust.
 

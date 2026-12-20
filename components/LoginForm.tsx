@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/client'
+import { errorText } from '@/lib/i18n'
+import { PrefSwitches, useT } from './I18n'
 
 export function LoginForm({ kind, partyName }: { kind: 'admin' | 'staff'; partyName: string }) {
   const [value, setValue] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const t = useT()
 
   async function submit(v: string) {
     setBusy(true)
@@ -17,7 +20,7 @@ export function LoginForm({ kind, partyName }: { kind: 'admin' | 'staff'; partyN
       })
       window.location.replace(window.location.pathname) // drop any #code from the URL
     } catch (e) {
-      setError((e as Error).message)
+      setError(errorText(t, (e as Error).message))
       setBusy(false)
     }
   }
@@ -36,37 +39,38 @@ export function LoginForm({ kind, partyName }: { kind: 'admin' | 'staff'; partyN
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6">
-      <div className="text-sm text-zinc-400">{partyName}</div>
-      <h1 className="text-3xl font-extrabold">{kind === 'admin' ? 'Admin' : 'Door scanner'}</h1>
+      <div className="flex items-center justify-between">
+        <div className="label">{kind === 'admin' ? t.login.admin : t.login.door}</div>
+        <PrefSwitches />
+      </div>
+      <h1 className="mt-1 font-serif text-5xl leading-[0.95] break-words">{partyName}</h1>
       <form
-        className="mt-6"
+        className="mt-10"
         onSubmit={(e) => {
           e.preventDefault()
           if (value.trim()) void submit(value)
         }}
       >
-        <label className="text-sm text-zinc-300">{kind === 'admin' ? 'Admin password' : 'Scanner code'}</label>
+        <label className="label" htmlFor="secret">
+          {kind === 'admin' ? t.login.password : t.login.scannerCode}
+        </label>
         <input
+          id="secret"
           type={kind === 'admin' ? 'password' : 'text'}
           autoCapitalize={kind === 'staff' ? 'characters' : 'none'}
           autoCorrect="off"
           autoComplete={kind === 'admin' ? 'current-password' : 'off'}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          className="mt-1 w-full rounded-2xl border border-white/10 bg-zinc-900 px-4 py-4 text-xl tracking-wider outline-none focus:border-violet-400"
-          placeholder={kind === 'staff' ? 'e.g. K7PQ-M2XD' : ''}
+          className="field font-mono text-xl tracking-wider"
+          placeholder={kind === 'staff' ? 'K7PQ-M2XD' : ''}
         />
-        {error && <p className="mt-2 text-red-400">{error}</p>}
-        <button
-          disabled={busy || !value.trim()}
-          className="mt-4 w-full rounded-2xl bg-violet-600 py-4 text-lg font-bold disabled:opacity-50"
-        >
-          {busy ? 'Checking…' : 'Enter'}
+        {error && <p className="mt-2 text-sm text-bad">{error}</p>}
+        <button disabled={busy || !value.trim()} className="btn mt-6 w-full">
+          {busy ? t.login.checking : t.login.enter}
         </button>
       </form>
-      {kind === 'staff' && (
-        <p className="mt-6 text-sm text-zinc-500">Ask the host for the scanner code or scanner link.</p>
-      )}
+      {kind === 'staff' && <p className="mt-6 text-sm text-muted">{t.login.askHost}</p>}
     </main>
   )
 }

@@ -10,7 +10,9 @@ import { ApiError, api, getHelperName, setHelperName } from '@/lib/client'
 import { feedback, unlockAudio } from '@/lib/feedback'
 import { extractToken } from '@/lib/format'
 import { useLive } from '@/lib/live'
-import { OFFLINE_RESULT, toScanResult } from '@/lib/results'
+import { errorText } from '@/lib/i18n'
+import { offlineResult, toScanResult } from '@/lib/results'
+import { PrefSwitches, useLang, useT } from '@/components/I18n'
 import type { CheckInResult, StaffState } from '@/lib/types'
 
 const RESULT_MS = 2000
@@ -23,6 +25,8 @@ export function ScannerApp() {
   const [name, setName] = useState('')
   const [editingName, setEditingName] = useState(false)
   const [result, setResult] = useState<ScanResult | null>(null)
+  const t = useT()
+  const lang = useLang()
 
   useEffect(() => {
     const n = getHelperName()
@@ -76,17 +80,20 @@ export function ScannerApp() {
         const token = extractToken(key)
         let r: ScanResult
         if (!token) {
-          r = { kind: 'bad', title: 'Not on the list', detail: 'This is not a party QR code' }
+          r = { kind: 'bad', title: t.results.notOnList, detail: t.results.notPartyQr }
           feedback('bad')
         } else {
           try {
             const res = await api<CheckInResult>('/api/staff/scan', { body: { token, by: getHelperName() } })
             const g = state?.guests.find((x) => x.id === res.id)
-            r = toScanResult(res, !!state?.settings.payments_enabled, g?.amount)
+            r = toScanResult(res, !!state?.settings.payments_enabled, g?.amount, t, lang)
             feedback(res.result === 'ok' ? 'ok' : res.result === 'already' ? 'already' : 'bad')
             if (res.result === 'ok') refetch().catch(() => {})
           } catch (e) {
-            r = e instanceof ApiError && e.offline ? OFFLINE_RESULT : { kind: 'bad', title: 'Error', detail: String((e as Error).message) }
+            r =
+              e instanceof ApiError && e.offline
+                ? offlineResult(t)
+                : { kind: 'bad', title: t.results.error, detail: errorText(t, String((e as Error).message)) }
             feedback('bad')
             if (e instanceof ApiError && e.status === 401) window.location.reload()
           }
@@ -98,7 +105,7 @@ export function ScannerApp() {
         busy.current = false
       }
     },
-    [state, refetch, showResult],
+    [state, refetch, showResult, t, lang],
   )
 
   const arrived = state?.guests.filter((g) => g.checked_in_at).length ?? 0
@@ -107,39 +114,40 @@ export function ScannerApp() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
       <OfflineBanner status={status} />
-      <header className="flex items-center justify-between gap-3 px-4 pb-2 pt-4">
-        <div className="min-w-0">
-          <div className="truncate text-sm text-zinc-400">{state?.settings.party_name ?? 'Loading…'}</div>
-          <div className="text-2xl font-extrabold tabular-nums">
-            {arrived} <span className="text-zinc-500">/ {total} arrived</span>
+      <header className="px-5 pt-5">
+        <div className="flex items-center justify-between gap-3">
+          <LiveBadge status={status} />
+          <div className="flex items-center gap-4">
+            <button onClick={() => setEditingName(true)} className="font-mono text-xs text-muted">
+              {name ? t.scanner.you(name) : t.scanner.setName}
+            </button>
+            <PrefSwitches />
           </div>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <LiveBadge status={status} />
-          <button onClick={() => setEditingName(true)} className="text-sm text-violet-300 underline-offset-2 hover:underline">
-            👤 {name || 'Set your name'}
-          </button>
+        <h1 className="mt-3 truncate font-serif text-4xl leading-tight">{state?.settings.party_name ?? ' '}</h1>
+        <div className="mt-1 font-mono text-sm text-muted">
+          <span className="text-ink">{arrived}</span> {t.scanner.arrivedOf(total)}
         </div>
       </header>
 
-      <nav className="mx-4 mb-3 grid grid-cols-2 rounded-2xl bg-zinc-900 p-1">
-        {(['scan', 'list'] as const).map((t) => (
+      <nav className="mx-5 mt-5 mb-4 flex gap-6 border-b border-line">
+        {(['scan', 'list'] as const).map((k) => (
           <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`rounded-xl py-3 text-lg font-bold ${tab === t ? 'bg-violet-600 text-white' : 'text-zinc-400'}`}
+            key={k}
+            onClick={() => setTab(k)}
+            className={`-mb-px pb-2 ${tab === k ? 'border-b border-ink text-ink' : 'text-muted'}`}
           >
-            {t === 'scan' ? '📷 Scan' : '📋 Door list'}
+            {k === 'scan' ? t.scanner.tabScan : t.scanner.tabList}
           </button>
         ))}
       </nav>
 
-      <main className="flex-1 px-4 pb-8">
+      <main className="flex-1 px-5 pb-8">
         {tab === 'scan' ? (
           cameraOn ? (
             <>
               <QrCamera onScan={handleScan} />
-              <p className="mt-3 text-center text-zinc-400">Point at a guest&apos;s QR code. Scanning is continuous.</p>
+              <p className="mt-3 text-sm text-muted">{t.scanner.pointAt}</p>
             </>
           ) : (
             <button
@@ -147,11 +155,10 @@ export function ScannerApp() {
                 unlockAudio() // iOS needs a tap before sounds can play
                 setCameraOn(true)
               }}
-              className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-violet-500/50 bg-violet-500/10 text-2xl font-bold"
+              className="flex aspect-[3/4] w-full flex-col items-start justify-end gap-1 rounded-md border border-line p-6 text-left"
             >
-              <span className="text-6xl">📷</span>
-              Start scanning
-              <span className="text-base font-normal text-zinc-400">Allow camera access when asked</span>
+              <span className="font-serif text-4xl">{t.scanner.start}</span>
+              <span className="text-sm text-muted">{t.scanner.allowCamera}</span>
             </button>
           )
         ) : state ? (
@@ -163,14 +170,16 @@ export function ScannerApp() {
             onResult={showResult}
           />
         ) : (
-          <p className="py-10 text-center text-zinc-400">Loading guest list…</p>
+          <p className="py-12 text-center text-muted">{t.scanner.loadingList}</p>
         )}
-        {state?.isAdmin && (
-          <a href="/admin" className="mt-6 block text-center text-sm text-zinc-500 underline">
-            ← Admin page
-          </a>
-        )}
-        <LogoutLink />
+        <div className="mt-10 flex justify-center gap-6 text-sm text-muted">
+          {state?.isAdmin && (
+            <a href="/admin" className="underline underline-offset-4">
+              {t.scanner.admin}
+            </a>
+          )}
+          <LogoutLink />
+        </div>
       </main>
 
       <ResultOverlay result={result} onDismiss={dismiss} />
@@ -198,11 +207,12 @@ function NameSheet({
   onClose: () => void
 }) {
   const [v, setV] = useState(initial)
+  const t = useT()
   useEffect(() => setV(initial), [initial, open])
   return (
     <Sheet open={open} onClose={onClose}>
-      <h2 className="text-2xl font-bold">What&apos;s your name?</h2>
-      <p className="mt-1 text-zinc-400">Saved on this phone. Check-ins will show who did them.</p>
+      <h2 className="font-serif text-4xl">{t.scanner.yourName}</h2>
+      <p className="mt-2 text-muted">{t.scanner.nameHint}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -214,14 +224,11 @@ function NameSheet({
           value={v}
           onChange={(e) => setV(e.target.value)}
           maxLength={40}
-          placeholder="e.g. Alex"
-          className="mt-4 w-full rounded-2xl border border-white/10 bg-zinc-800 px-4 py-4 text-xl outline-none focus:border-violet-400"
+          placeholder="Alex"
+          className="field mt-5 text-xl"
         />
-        <button
-          disabled={!v.trim()}
-          className="mt-4 w-full rounded-2xl bg-violet-600 py-4 text-lg font-bold disabled:opacity-50"
-        >
-          Save
+        <button disabled={!v.trim()} className="btn mt-6 w-full">
+          {t.common.save}
         </button>
       </form>
     </Sheet>
@@ -229,16 +236,17 @@ function NameSheet({
 }
 
 function LogoutLink() {
+  const t = useT()
   return (
     <button
       onClick={async () => {
-        if (!confirm('Log out of the scanner on this phone?')) return
+        if (!confirm(t.scanner.logoutConfirm)) return
         await api('/api/auth/logout', { body: {} }).catch(() => {})
         window.location.reload()
       }}
-      className="mt-4 block w-full text-center text-sm text-zinc-600 underline"
+      className="underline underline-offset-4"
     >
-      Log out
+      {t.common.logOut}
     </button>
   )
 }

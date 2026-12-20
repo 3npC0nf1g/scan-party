@@ -33,12 +33,12 @@ const NAME_KEY = 'scanparty:helperName'
 export const getHelperName = () => (typeof window === 'undefined' ? '' : localStorage.getItem(NAME_KEY) ?? '')
 export const setHelperName = (n: string) => localStorage.setItem(NAME_KEY, n.trim().slice(0, 40))
 
-export async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string, promptLabel = 'Copy this link:'): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text)
     return true
   } catch {
-    window.prompt('Copy this link:', text)
+    window.prompt(promptLabel, text)
     return false
   }
 }
