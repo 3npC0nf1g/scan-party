@@ -10,7 +10,7 @@ import { formatTime, money } from '@/lib/format'
 import { useLive } from '@/lib/live'
 import { PrefSwitches, useLang, useT } from '@/components/I18n'
 import { errorText } from '@/lib/i18n'
-import type { AdminGuest, AdminState, CheckInMethod } from '@/lib/types'
+import type { AdminGuest, AdminState } from '@/lib/types'
 
 type Tab = 'guests' | 'event' | 'access' | 'activity'
 
@@ -515,7 +515,7 @@ function Activity({ state }: { state: AdminState }) {
           <span className="w-16 shrink-0 font-mono text-xs leading-5 text-faint">{formatTime(e.at, lang)}</span>
           <span>
             {e.actor} <span className="text-muted">{t.admin.actions[e.action] ?? e.action}</span> {e.guest_name}
-            {e.method && <span className="text-muted"> · {t.door.methods[e.method as CheckInMethod] ?? e.method}</span>}
+            {e.method && t.door.methods[e.method] && <span className="text-muted"> · {t.door.methods[e.method]}</span>}
             {e.note && <span className="text-muted"> · {e.action === 'paid' ? money(Number(e.note), lang) : e.note}</span>}
           </span>
         </li>

@@ -156,7 +156,7 @@ export function DoorList<G extends StaffGuest>({
                   <div className="mt-0.5 font-mono text-xs text-ok">
                     {t.door.inAt(formatTime(g.checked_in_at, lang))}
                     {g.checked_in_by ? ` · ${g.checked_in_by}` : ''}
-                    {g.checked_in_method ? ` · ${t.door.methods[g.checked_in_method]}` : ''}
+                    {g.checked_in_method && t.door.methods[g.checked_in_method] ? ` · ${t.door.methods[g.checked_in_method]}` : ''}
                   </div>
                 )}
               </div>

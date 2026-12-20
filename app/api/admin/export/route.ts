@@ -16,7 +16,7 @@ export const GET = handler('admin', async (req) => {
   const header = t.csv.header
   const rows = data.map((g) => [
     g.name, g.note, g.checked_in_at ? t.csv.arrived : t.csv.notArrived, g.checked_in_at, g.checked_in_by,
-    g.checked_in_method ? (t.door.methods as Record<string, string>)[g.checked_in_method] ?? g.checked_in_method : null, g.checked_in_note, g.paid ? t.csv.yes : t.csv.no, g.amount, g.paid_at, g.paid_by,
+    g.checked_in_method ? t.door.methods[g.checked_in_method] ?? '' : null, g.checked_in_note, g.paid ? t.csv.yes : t.csv.no, g.amount, g.paid_at, g.paid_by,
     `${origin}/g/${g.token}`,
   ])
   const csv = [header, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')

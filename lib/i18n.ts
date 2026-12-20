@@ -135,7 +135,7 @@ const en = {
     undoConfirm: 'Undo check-in',
     sheetLabel: 'Check in',
     proof: 'How did they prove it?',
-    methods: { qr: 'QR scan', guest_page: 'Showed guest page', interac: 'Interac proof', other: 'Other (note)' },
+    methods: { qr: 'QR scan', interac: 'Interac proof', other: 'Other (note)' } as Record<string, string>,
     noteRequired: 'Note (required)',
     noteRef: 'Note, e.g. reference number',
     askPaid: (name: string, amount: string) => `Has ${name} paid${amount ? ` ${amount}` : ''}?`,
@@ -344,7 +344,6 @@ const fr: Dict = {
     proof: `Quelle preuve a été montrée${NBSP}?`,
     methods: {
       qr: 'Scan du code QR',
-      guest_page: 'Page invité montrée',
       interac: 'Preuve Interac',
       other: 'Autre (note)',
     },
