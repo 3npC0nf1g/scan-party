@@ -7,11 +7,11 @@ import { LiveBadge, OfflineBanner } from '@/components/LiveBadge'
 import { ResultOverlay, type ScanResult } from '@/components/ResultOverlay'
 import { ConfirmSheet } from '@/components/Sheet'
 import { ApiError, api, copyText, getHelperName } from '@/lib/client'
-import { formatTime, money } from '@/lib/format'
+import { formatDay, formatTime, money } from '@/lib/format'
 import { useLive } from '@/lib/live'
 import { PrefSwitches, useLang, useT } from '@/components/I18n'
 import { errorText } from '@/lib/i18n'
-import type { AdminGuest, AdminState } from '@/lib/types'
+import type { AdminGuest, AdminState, GuestEvent } from '@/lib/types'
 
 type Tab = 'guests' | 'event' | 'access' | 'activity'
 
@@ -146,7 +146,10 @@ export function AdminApp() {
               }}
             />
             <div className="mb-2 flex justify-end">
-              <a href="/api/admin/export" className="text-sm text-muted underline underline-offset-4">
+              <a
+                href={`/api/admin/export?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`}
+                className="text-sm text-muted underline underline-offset-4"
+              >
                 {t.admin.exportCsv}
               </a>
             </div>
@@ -437,18 +440,39 @@ function Activity({ state }: { state: AdminState }) {
   const t = useT()
   const lang = useLang()
   if (!state.events.length) return <p className="py-12 text-center text-muted">{t.admin.nothingYet}</p>
+
+  // Events arrive newest first, so each day is one consecutive run.
+  const days: { day: string; events: GuestEvent[] }[] = []
+  for (const e of state.events) {
+    const day = formatDay(e.at, lang)
+    const last = days[days.length - 1]
+    if (last?.day === day) last.events.push(e)
+    else days.push({ day, events: [e] })
+  }
+
   return (
-    <ul className="border-t border-line">
-      {state.events.map((e, i) => (
-        <li key={i} className="flex gap-4 border-b border-line py-3 text-sm">
-          <span className="w-16 shrink-0 font-mono text-xs leading-5 text-faint">{formatTime(e.at, lang)}</span>
-          <span>
-            {e.actor} <span className="text-muted">{t.admin.actions[e.action] ?? e.action}</span> {e.guest_name}
-            {e.method && t.door.methods[e.method] && <span className="text-muted"> · {t.door.methods[e.method]}</span>}
-            {e.note && <span className="text-muted"> · {e.action === 'paid' ? money(Number(e.note), lang) : e.note}</span>}
-          </span>
-        </li>
+    <div className="grid gap-8">
+      {days.map(({ day, events }) => (
+        <section key={day}>
+          <h2 className="label mb-2">{day}</h2>
+          <ul className="border-t border-line">
+            {events.map((e, i) => (
+              <li key={i} className="flex gap-4 border-b border-line py-3 text-sm">
+                <span className="w-16 shrink-0 font-mono text-xs leading-5 text-faint">{formatTime(e.at, lang)}</span>
+                <span>
+                  {e.actor} <span className="text-muted">{t.admin.actions[e.action] ?? e.action}</span> {e.guest_name}
+                  {e.method && t.door.methods[e.method] && (
+                    <span className="text-muted"> · {t.door.methods[e.method]}</span>
+                  )}
+                  {e.note && (
+                    <span className="text-muted"> · {e.action === 'paid' ? money(Number(e.note), lang) : e.note}</span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </div>
   )
 }

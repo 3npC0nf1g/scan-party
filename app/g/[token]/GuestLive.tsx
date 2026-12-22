@@ -12,6 +12,9 @@ export function GuestLive({ token, initial, qrSvg }: { token: string; initial: G
   const [g, setG] = useState(initial)
   const t = useT()
   const lang = useLang()
+  // The server doesn't know this phone's timezone, so show the time only once in the browser.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
 
   const refetch = useCallback(async () => {
     setG(await api<GuestPublic>(`/api/guest/${encodeURIComponent(token)}`))
@@ -70,7 +73,9 @@ export function GuestLive({ token, initial, qrSvg }: { token: string; initial: G
         <div className="mt-8 rounded-md bg-ok p-6 text-white">
           <div className="font-serif text-7xl leading-none">✓</div>
           <div className="mt-4 text-2xl font-medium">{t.guest.youreIn}</div>
-          <div className="mt-1 opacity-90">{t.guest.checkedInAt(formatTime(g.checked_in_at, lang))}</div>
+          <div className="mt-1 min-h-[1lh] opacity-90">
+            {mounted && t.guest.checkedInAt(formatTime(g.checked_in_at, lang))}
+          </div>
         </div>
       ) : (
         <div className="mt-8">

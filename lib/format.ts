@@ -5,6 +5,13 @@ export function formatTime(iso: string | null | undefined, lang: Lang = 'en'): s
   return new Date(iso).toLocaleTimeString(LOCALES[lang], { hour: 'numeric', minute: '2-digit' })
 }
 
+/** Calendar day in the device's own timezone, e.g. "Monday, December 21, 2026". */
+export function formatDay(iso: string, lang: Lang = 'en'): string {
+  return new Date(iso).toLocaleDateString(LOCALES[lang], {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+  })
+}
+
 /** Accent- and case-insensitive search key: "Béatrice Côté" -> "beatrice cote" */
 export function searchKey(s: string): string {
   return s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()

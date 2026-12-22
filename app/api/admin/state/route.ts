@@ -10,7 +10,7 @@ export const GET = handler('admin', async (_req, session) => {
       .from('guest_events')
       .select('at, action, actor, method, note, guests(name)')
       .order('at', { ascending: false })
-      .limit(40),
+      .limit(500),
   ])
   if (guests.error) throw guests.error
   if (events.error) throw events.error
